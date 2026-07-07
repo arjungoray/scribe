@@ -1,0 +1,61 @@
+# Scribe on a Modal L4 — the config used for the verified reference run.
+# Local GPU instead? Set provider: local-ray and checkpoint_root: checkpoints.
+provider: modal
+
+model:
+  config: lfm2.5-1.2b-instruct
+
+model_configs:
+  lfm2.5-1.2b-instruct:
+    model:
+      base_model: LiquidAI/LFM2.5-1.2B-Instruct
+      max_seq_length: 4096
+      dtype: bfloat16
+      load_in_4bit: false
+      fast_inference: auto
+      gpu_memory_utilization: 0.85
+      trust_remote_code: true
+      attn_implementation: auto
+    lora:
+      rank: 16
+      alpha: 16
+      dropout: 0.0
+      target_modules: [q_proj, k_proj, v_proj, out_proj, in_proj, w1, w2, w3]
+      random_state: 3407
+      use_rslora: false
+      bias: none
+      use_gradient_checkpointing: unsloth
+      loftq_config: null
+
+resources:
+  trainer_num_gpus: 0.0
+  trainer_num_cpus: 0.25
+  trainer_replicas: 1
+  sampler_num_gpus: 0.0
+  sampler_num_cpus: 0.25
+  sampler_replicas: 1
+  placement_strategy: PACK
+
+modal:
+  enabled: true
+  app_name: ray-unsloth
+  gpu: L4
+  timeout: 3600
+  scaledown_window: 300
+  volume_name: ray-unsloth-checkpoints
+  volume_mount_path: /checkpoints
+  python_version: "3.11"
+
+checkpoint_root: /checkpoints
+tracking_root: checkpoints
+run_name: scribe-my-voice
+
+supported_models:
+  - lfm2.5-1.2b-instruct
+
+scribe:
+  sft_epochs: 8
+  rl_rounds: 2
+  batches_per_round: 3
+  group_size: 6
+  max_tokens: 160

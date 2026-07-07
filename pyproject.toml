@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=82.0.1", "wheel>=0.47.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scribe-voice"
+version = "0.1.0"
+description = "Train a local model that rewrites any text in YOUR writing style, built on ray-unsloth."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = [
+  "ray-unsloth @ git+https://github.com/arjungoray/ray-unsloth.git@main",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.0.3"]
+
+[project.entry-points."ray_unsloth.plugins"]
+scribe = "scribe:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501", "RUF001"]
