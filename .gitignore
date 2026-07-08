@@ -1,6 +1,6 @@
 __pycache__/
 *.egg-info/
 checkpoints/
-scribe/
+/scribe/
 dist/
 .pytest_cache/
